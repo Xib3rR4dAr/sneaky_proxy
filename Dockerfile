@@ -1,7 +1,8 @@
 ########################
 # redirect.rules
 
-# FROM python:3.8.1-buster AS builder
+#FROM python:3.8.1-buster AS builder
+# FROM python:3.8-slim-bullseye AS builder
 FROM python:3.11-slim-bookworm AS builder
 
 ARG REDIRECT_URL
@@ -56,7 +57,7 @@ RUN certbot -d ${PROXY_DOMAIN} --apache --agree-tos -m contact@${PROXY_DOMAIN} -
 RUN sed -i '/<\/VirtualHost>/d' /etc/apache2/sites-enabled/000-default-le-ssl.conf
 RUN sed -i '/<\/IfModule/d' /etc/apache2/sites-enabled/000-default-le-ssl.conf
 
-# Adding redirect.rules to config 
+# Adding redirect.rules to config
 RUN echo 'Include /etc/apache2/redirect.rules' >> /etc/apache2/sites-enabled/000-default-le-ssl.conf
 
 # Updating configuration for proxy
@@ -75,4 +76,4 @@ RUN echo '</IfModule>' >> /etc/apache2/sites-enabled/000-default-le-ssl.conf
 RUN sed -i '27 s/#//' /etc/apache2/redirect.rules
 RUN sed -i -e '159d' /etc/apache2/redirect.rules
 
-CMD apachectl -D BACKGROUND && tail -f /var/log/apache2/error.log -f /var/log/apache2/access.log
+CMD apachectl -D FOREGROUND
